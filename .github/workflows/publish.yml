@@ -1,0 +1,25 @@
+name: publish
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  publish:
+    if: ${{ !contains(github.event.head_commit.message || '', 'publish site') }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Fetch site files
+        run: |
+          curl -sL -o site.zip https://github.com/AboHarounDev/smilecare/releases/download/site/smilecare-site.zip
+          unzip -o site.zip -d .
+          rm -f site.zip
+      - name: Commit
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git diff --cached --quiet || git commit -m "publish site"
+          git push
